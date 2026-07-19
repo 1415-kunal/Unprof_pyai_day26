@@ -59,9 +59,10 @@ with st.sidebar:
 
                     result = response.json()
 
-                    st.success("PDF uploaded and indexed successfully!")
+                    st.session_state.pdf_uploaded = True
+                    st.session_state.pdf_name = uploaded_file.name
 
-                    st.json(result)
+                    st.success("PDF uploaded and indexed successfully!")
 
                 except requests.exceptions.ConnectionError:
 
@@ -106,6 +107,12 @@ with st.sidebar:
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
+if "pdf_uploaded" not in st.session_state:
+    st.session_state.pdf_uploaded = False
+
+if "pdf_name" not in st.session_state:
+    st.session_state.pdf_name = ""
+    
 # ==================================================
 # Main Page
 # ==================================================
@@ -122,6 +129,17 @@ Upload a PDF and ask questions about its contents.
 )
 
 st.divider()
+if st.session_state.pdf_uploaded:
+
+    st.success(
+        f"Active Document: {st.session_state.pdf_name}"
+    )
+
+else:
+
+    st.warning(
+        "Please upload and index a PDF before asking questions."
+    )
 
 # Display previous messages
 for message in st.session_state.messages:
@@ -130,7 +148,10 @@ for message in st.session_state.messages:
         st.write(message["content"])
 
 # Chat input
-prompt = st.chat_input("Ask a question...")
+prompt = st.chat_input(
+    "Ask a question...",
+    disabled=not st.session_state.pdf_uploaded
+)
 
 if prompt:
 
