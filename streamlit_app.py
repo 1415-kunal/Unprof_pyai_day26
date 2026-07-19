@@ -83,22 +83,55 @@ with st.sidebar:
         st.divider()
 
         st.write("### Backend Status")
-        st.success("Ready")
 
-    st.divider()
+        try:
 
-    st.write("### Features")
+            response = requests.get(
+                "http://127.0.0.1:8000/",
+                timeout=5
+            )
 
-    st.markdown("""
-- 📄 Chat with PDF
-- 🤖 RAG Pipeline
-- ⚡ FastAPI Backend
-- 💬 Streamlit Interface
-""")
+            if response.status_code == 200:
+                st.success("Backend Connected")
 
-    st.divider()
+            else:
+                st.error("Backend Not Ready")
 
-    st.caption("Day 26 - PDF Upload")
+        except Exception:
+
+            st.error("Backend Offline")
+
+            st.divider()
+
+            st.write("### Features")
+
+            st.markdown("""
+            - 📄 Chat with PDF
+            - 🤖 RAG Pipeline
+            - ⚡ FastAPI Backend
+            - 💬 Streamlit Interface
+            """)
+
+            st.divider()
+
+            st.caption("Day 26 - PDF Upload")
+
+        st.divider()
+
+        if st.button("🗑️ Clear Chat"):
+
+            st.session_state.messages = []
+
+            st.success("Chat history cleared.")
+
+            st.rerun()
+        if st.button("📄 Upload Another PDF"):
+
+            st.session_state.pdf_uploaded = False
+            st.session_state.pdf_name = ""
+            st.session_state.messages = []
+
+            st.rerun()
 
 # ==================================================
 # Session State
@@ -129,6 +162,17 @@ Upload a PDF and ask questions about its contents.
 )
 
 st.divider()
+st.info(
+    """
+**How to use**
+
+1. Upload a PDF from the sidebar.
+2. Wait until indexing completes.
+3. Ask questions about your document.
+4. Use **Clear Chat** to remove the conversation.
+"""
+)
+
 if st.session_state.pdf_uploaded:
 
     st.success(
@@ -170,15 +214,17 @@ if prompt:
     # Call FastAPI
     try:
 
-        api_response = requests.post(
-            "http://127.0.0.1:8000/ask",
-            json={"query": prompt},
-            timeout=60
-        )
+        with st.spinner("Generating answer..."):
 
-        api_response.raise_for_status()
+            api_response = requests.post(
+                "http://127.0.0.1:8000/ask",
+                json={"query": prompt},
+                timeout=60
+            )
 
-        response = api_response.json()["answer"]
+            api_response.raise_for_status()
+
+            response = api_response.json()["answer"]
 
     except requests.exceptions.ConnectionError:
 
