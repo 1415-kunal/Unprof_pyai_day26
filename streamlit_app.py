@@ -1,0 +1,127 @@
+import streamlit as st
+import requests
+# --------------------------------------------------
+# Page Configuration
+# --------------------------------------------------
+st.set_page_config(
+    page_title="PDF RAG Chatbot",
+    page_icon="📚",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+# ==================================================
+# Sidebar
+# ==================================================
+with st.sidebar:
+
+    st.header("📂 Project Information")
+
+    st.write("### Backend Status")
+
+    st.success("Ready")
+
+    st.divider()
+
+    st.write("### Features")
+
+    st.markdown("""
+- 📄 Chat with PDF
+- 🤖 RAG Pipeline
+- ⚡ FastAPI Backend
+- 💬 Streamlit Interface
+""")
+
+    st.divider()
+
+    st.caption("Day 25 - Streamlit UI")
+
+# ==================================================
+# Session State
+# ==================================================
+
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+# ==================================================
+# Main Page
+# ==================================================
+
+# ==================================================
+# Main Page
+# ==================================================
+
+st.title("PDF RAG Chatbot")
+
+st.write(
+    """
+Welcome to the PDF RAG Chatbot.
+
+Upload a PDF and ask questions about its contents.
+"""
+)
+
+st.divider()
+
+# Display previous messages
+for message in st.session_state.messages:
+
+    with st.chat_message(message["role"]):
+        st.write(message["content"])
+
+# Chat input
+prompt = st.chat_input("Ask a question...")
+
+if prompt:
+
+    # Store user message
+    st.session_state.messages.append(
+        {
+            "role": "user",
+            "content": prompt
+        }
+    )
+
+    # Display user message
+    with st.chat_message("user"):
+        st.write(prompt)
+
+    # Call FastAPI
+    try:
+
+        api_response = requests.post(
+            "http://127.0.0.1:8000/ask",
+            json={"query": prompt},
+            timeout=60
+        )
+
+        api_response.raise_for_status()
+
+        response = api_response.json()["answer"]
+
+    except requests.exceptions.ConnectionError:
+
+        response = (
+            "Unable to connect to the FastAPI server. "
+            "Please make sure the backend is running."
+        )
+
+    except requests.exceptions.Timeout:
+
+        response = "The request timed out."
+
+    except Exception as e:
+
+        response = f"Error: {e}"
+
+    # Store assistant response
+    st.session_state.messages.append(
+        {
+            "role": "assistant",
+            "content": response
+        }
+    )
+
+    # Display assistant response
+    with st.chat_message("assistant"):
+        st.write(response)
