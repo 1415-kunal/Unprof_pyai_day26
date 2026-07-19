@@ -36,12 +36,53 @@ with st.sidebar:
         upload_button = st.button("Upload & Index")
 
         if upload_button:
-            st.info("Backend connection will be added in Part 3.")
 
-    st.divider()
+            with st.spinner("Uploading and indexing PDF..."):
 
-    st.write("### Backend Status")
-    st.success("Ready")
+                try:
+
+                    files = {
+                        "file": (
+                            uploaded_file.name,
+                            uploaded_file,
+                            "application/pdf"
+                        )
+                    }
+
+                    response = requests.post(
+                        "http://127.0.0.1:8000/upload",
+                        files=files,
+                        timeout=300
+                    )
+
+                    response.raise_for_status()
+
+                    result = response.json()
+
+                    st.success("PDF uploaded and indexed successfully!")
+
+                    st.json(result)
+
+                except requests.exceptions.ConnectionError:
+
+                    st.error(
+                        "Unable to connect to the FastAPI server."
+                    )
+
+                except requests.exceptions.Timeout:
+
+                    st.error(
+                        "Upload timed out."
+                    )
+
+                except Exception as e:
+
+                    st.error(f"Error: {e}")
+            
+        st.divider()
+
+        st.write("### Backend Status")
+        st.success("Ready")
 
     st.divider()
 
