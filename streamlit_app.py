@@ -13,12 +13,34 @@ st.set_page_config(
 # ==================================================
 # Sidebar
 # ==================================================
+
 with st.sidebar:
 
-    st.header("📂 Project Information")
+    st.header("📂 Document Upload")
+
+    uploaded_file = st.file_uploader(
+        "Choose a PDF file",
+        type=["pdf"]
+    )
+
+    if uploaded_file is not None:
+
+        st.success("PDF Selected")
+
+        st.write(f"**File Name:** {uploaded_file.name}")
+
+        st.write(
+            f"**File Size:** {round(uploaded_file.size / 1024, 2)} KB"
+        )
+
+        upload_button = st.button("Upload & Index")
+
+        if upload_button:
+            st.info("Backend connection will be added in Part 3.")
+
+    st.divider()
 
     st.write("### Backend Status")
-
     st.success("Ready")
 
     st.divider()
@@ -34,7 +56,7 @@ with st.sidebar:
 
     st.divider()
 
-    st.caption("Day 25 - Streamlit UI")
+    st.caption("Day 26 - PDF Upload")
 
 # ==================================================
 # Session State
@@ -47,9 +69,6 @@ if "messages" not in st.session_state:
 # Main Page
 # ==================================================
 
-# ==================================================
-# Main Page
-# ==================================================
 
 st.title("PDF RAG Chatbot")
 
